@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SynapticCalendar — live calendar &amp; clock | Slovjinika</title>
+<meta name="description" content="SynapticCalendar by Slovjinika — a live calendar and clock drawn as a glowing web of nodes, from year to second. Fullscreen, green or cyan, English and Ukrainian.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://slovjinika.github.io/SynapticCalendar/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='9' fill='%23000'/%3E%3Cg stroke='%2300ff88' stroke-width='2.5' fill='%2300ff88'%3E%3Cpath d='M9 34 20 14l9 16 10-20' fill='none'/%3E%3Ccircle cx='9' cy='34' r='3.5'/%3E%3Ccircle cx='20' cy='14' r='3.5'/%3E%3Ccircle cx='29' cy='30' r='3.5'/%3E%3Ccircle cx='39' cy='10' r='3.5'/%3E%3C/g%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SynapticCalendar">
+<meta property="og:title" content="SynapticCalendar — live calendar &amp; clock | Slovjinika">
+<meta property="og:description" content="A live calendar and clock drawn as a glowing web of nodes, from year to second. Fullscreen, green or cyan, English and Ukrainian.">
+<meta property="og:url" content="https://slovjinika.github.io/SynapticCalendar/">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="uk_UA">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="SynapticCalendar — live calendar &amp; clock | Slovjinika">
+<meta name="twitter:description" content="A live calendar and clock drawn as a glowing web of nodes, from year to second.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"SynapticCalendar","url":"https://slovjinika.github.io/SynapticCalendar/","description":"A live calendar and clock drawn as a glowing web of nodes, from year to second.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":["en","uk"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Organization","name":"Slovjinika","url":"https://github.com/slovjinika"}}</script>
+<style>
+:root{--hl:#00ff88;--fg:#00b25f;--dim:#00733d}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--fg);font:14px ui-monospace,Menlo,Consolas,"Courier New",monospace;overflow:hidden}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block}
+.ui{position:fixed;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;gap:8px;transition:opacity .4s}
+.btn{width:40px;height:40px;display:grid;place-items:center;background:#000;border:1px solid var(--dim);border-radius:8px;color:var(--hl);cursor:pointer;padding:0}
+.btn[hidden]{display:none}
+.btn:hover,.btn:focus-visible{border-color:var(--hl);outline:none}
+.btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#panel{position:fixed;z-index:2;top:calc(62px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:240px;max-height:calc(100% - 80px);overflow:auto;background:rgba(0,0,0,.94);border:1px solid var(--dim);border-radius:10px;padding:14px 16px}
+#panel[hidden]{display:none}
+#panel h2{margin:6px 0;font-size:13px;font-weight:600;color:var(--fg)}
+#panel h2:first-child{margin-top:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#panel label{display:flex;align-items:center;gap:10px;padding:5px 0;cursor:pointer;color:var(--hl)}
+#panel input[type=checkbox]{accent-color:var(--hl);width:16px;height:16px;margin:0}
+#panel select{width:100%;background:#000;color:var(--hl);border:1px solid var(--dim);border-radius:6px;padding:6px;font:inherit}
+#panel hr{border:0;border-top:1px solid var(--dim);opacity:.4;margin:10px 0}
+body.idle .ui{opacity:0;pointer-events:none}
+body.idle{cursor:none}
+</style>
+</head>
+<body>
+<main class="sr">
+  <h1>SynapticCalendar</h1>
+  <p data-i="about">SynapticCalendar by Slovjinika is a live calendar and clock drawn as a glowing web of nodes. The current year, month, weekday, day, hour, minute and second are linked into one path. Choose which parts to show, switch between green and cyan, pick a font and go fullscreen. Available in English and Ukrainian.</p>
+</main>
+<div id="stage"><canvas id="cv" role="img" aria-label="SynapticCalendar"></canvas></div>
+<div class="ui">
+  <button class="btn" id="bSet"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>
+  <button class="btn" id="bFs"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+<div id="panel" hidden>
+  <h2 data-i="show"></h2>
+  <div id="rows"></div>
+  <hr>
+  <label><input type="checkbox" id="web"><span data-i="web"></span></label>
+  <label><input type="checkbox" id="date"><span data-i="date"></span></label>
+  <label><input type="checkbox" id="sign"><span data-i="sign"></span></label>
+  <hr>
+  <h2 data-i="color"></h2>
+  <select id="theme"></select>
+  <h2 data-i="font"></h2>
+  <select id="font"></select>
+  <h2 data-i="lang"></h2>
+  <select id="lang"></select>
+</div>
+<script>
+(()=>{
+const W=1600,H=900,DEF_FONT='"Unifont","JetBrains Mono",ui-monospace,Menlo,Consolas,"Courier New",monospace';
+let FONT=DEF_FONT,HL,BRIGHT,FG,DIM;
+const DOT=4,OFF=15;
+const KEYS=['year','month','dow','day','hour','minute','second'];
+const LABEL={uk:'Слов’їніка',en:'Slovjinika'};
+const TH={
+  green:{hl:'#00ff88',br:'#00e57a',fg:'#00b25f',dim:'#00733d'},
+  cyan:{hl:'#00f0ff',br:'#00d4e6',fg:'#00a8b8',dim:'#006d78'}
+};
+const gf=(n,gen)=>({n,css:'"'+n+'",'+gen,g:1});
+const FONTS={
+  sys:{css:DEF_FONT},
+  inter:gf('Inter','sans-serif'),
+  rmono:gf('Roboto Mono','monospace'),
+  plexm:gf('IBM Plex Mono','monospace'),
+  plexs:gf('IBM Plex Sans','sans-serif'),
+  notos:gf('Noto Sans','sans-serif'),
+  notom:gf('Noto Sans Mono','monospace'),
+  notoserif:gf('Noto Serif','serif'),
+  sans:{n:'Sans-serif',css:'system-ui,"Segoe UI",Arial,sans-serif'},
+  serif:{n:'Serif',css:'Georgia,"Times New Roman",serif'}
+};
+const T={
+  uk:{title:'SynapticCalendar — живий календар і годинник | Слов’їніка',desc:'SynapticCalendar від Слов’їніка — живий календар і годинник у вигляді світної павутини вузлів: від року до секунди. Повний екран, зелена або ціанова тема, українська й англійська.',about:'SynapticCalendar від Слов’їніка — живий календар і годинник у вигляді світної павутини вузлів. Поточні рік, місяць, день тижня, день, година, хвилина й секунда з’єднані в один шлях. Обирайте, що показувати, перемикайте зелений і ціан, змінюйте шрифт і вмикайте повний екран. Українська й англійська мови.',date:'Дата й час зверху',sign:'Підпис унизу',color:'Колір',green:'Зелений',cyan:'Ціан',font:'Шрифт',sysfont:'Системний моноширинний',show:'Показувати',year:'Рік',month:'Місяць',dow:'День тижня',day:'День',hour:'Година',minute:'Хвилина',second:'Секунда',web:'Лінії-павутина',lang:'Мова',auto:'Автоматично',set:'Налаштування (S)',fs:'Повний екран (F)'},
+  en:{title:'SynapticCalendar — live calendar & clock | Slovjinika',desc:'SynapticCalendar by Slovjinika — a live calendar and clock drawn as a glowing web of nodes, from year to second. Fullscreen, green or cyan, English and Ukrainian.',about:'SynapticCalendar by Slovjinika is a live calendar and clock drawn as a glowing web of nodes. The current year, month, weekday, day, hour, minute and second are linked into one path. Choose which parts to show, switch between green and cyan, pick a font and go fullscreen. Available in English and Ukrainian.',date:'Date & time on top',sign:'Label at bottom',color:'Color',green:'Green',cyan:'Cyan',font:'Font',sysfont:'System monospace',show:'Show',year:'Year',month:'Month',dow:'Weekday',day:'Day',hour:'Hour',minute:'Minute',second:'Second',web:'Web lines',lang:'Language',auto:'Automatic',set:'Settings (S)',fs:'Fullscreen (F)'}
+};
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),panel=$('panel');
+const S={year:true,month:true,dow:true,day:true,hour:true,minute:true,second:true,web:true,date:true,sign:true,theme:'green',font:'sys',lang:'auto'};
+try{Object.assign(S,JSON.parse(localStorage.getItem('greencal')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('greencal',JSON.stringify(S))}catch(e){}};
+
+let lang='en',sc=1;
+function pickLang(){
+  if(S.lang==='uk'||S.lang==='en')return S.lang;
+  const ls=navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language];
+  for(const l of ls){const p=String(l||'').slice(0,2).toLowerCase();if(p==='uk'||p==='en')return p}
+  return 'en';
+}
+const cache={};
+function names(){
+  if(cache[lang])return cache[lang];
+  const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+  const mf=new Intl.DateTimeFormat(lang,{month:'long'}),df=new Intl.DateTimeFormat(lang,{weekday:'long'});
+  return cache[lang]={
+    months:Array.from({length:12},(_,i)=>cap(mf.format(new Date(2030,i,1)))),
+    days:Array.from({length:7},(_,i)=>cap(df.format(new Date(2024,0,1+i))))
+  };
+}
+
+const pad=n=>String(n).padStart(2,'0');
+const seq=(n,s)=>Array.from({length:n},(_,i)=>pad(i+s));
+// l: labels, a: active index, sp: node spacing, f: font size
+const DEF={
+  year:{f:34,b:d=>({l:[String(d.getFullYear())],a:0,sp:0})},
+  month:{f:32,b:(d,N)=>({l:N.months.map((m,i)=>pad(i+1)+' '+m),a:d.getMonth(),sp:(H-200)/11})},
+  dow:{f:32,b:(d,N)=>({l:N.days,a:(d.getDay()+6)%7,sp:60})},
+  day:{f:22,b:d=>({l:seq(new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),1),a:d.getDate()-1,sp:25,span:31})},
+  hour:{f:22,b:d=>({l:seq(24,0),a:d.getHours(),sp:30})},
+  minute:{f:12,b:d=>({l:seq(60,0),a:d.getMinutes(),sp:13})},
+  second:{f:12,b:d=>({l:seq(60,0),a:d.getSeconds(),sp:13})}
+};
+
+function draw(){
+  const d=new Date(),N=names();
+  ctx.setTransform(sc,0,0,sc,0,0);
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.textBaseline='middle';
+
+  const cols=KEYS.filter(k=>S[k]).map(k=>{
+    const df=DEF[k],c=df.b(d,N);
+    c.k=k;c.f=df.f;
+    ctx.font=df.f+'px '+FONT;
+    const tw=Math.max(...c.l.map(t=>ctx.measureText(t).width));
+    c.L=k==='year'?tw+OFF:0;
+    c.R=k==='year'?0:tw+OFF;
+    const n=c.span||c.l.length,y0=H/2-(n-1)*c.sp/2;
+    c.y=c.l.map((_,i)=>y0+i*c.sp);
+    return c;
+  });
+
+  const n=cols.length;
+  if(n===1){
+    cols[0].x=(W-cols[0].L-cols[0].R)/2+cols[0].L;
+  }else if(n>1){
+    const sumR=cols.reduce((s,c)=>s+c.R,0),sumL=cols.reduce((s,c,i)=>s+(i?c.L:0),0);
+    const gap=(W-60-cols[0].L-sumR-sumL)/(n-1);
+    let x=30+cols[0].L;cols[0].x=x;
+    for(let i=1;i<n;i++){x+=cols[i-1].R+gap+cols[i].L;cols[i].x=x}
+  }
+
+  if(n>1){
+    // dim web: active node of a column -> all nodes of the next one
+    if(S.web){
+      ctx.strokeStyle=DIM;ctx.lineWidth=1;ctx.beginPath();
+      for(let i=0;i<n-1;i++){
+        const a=cols[i],b=cols[i+1];
+        if(b.k==='day')continue;
+        b.y.forEach(y=>{ctx.moveTo(a.x,a.y[a.a]);ctx.lineTo(b.x,y)});
+      }
+      ctx.stroke();
+    }
+    // active path
+    ctx.strokeStyle=HL;ctx.lineWidth=2;ctx.beginPath();
+    for(let i=0;i<n-1;i++){
+      const a=cols[i],b=cols[i+1];
+      ctx.moveTo(a.x,a.y[a.a]);ctx.lineTo(b.x,b.y[b.a]);
+    }
+    ctx.stroke();
+  }
+
+  for(const c of cols){
+    const yr=c.k==='year',r=c.sp&&c.sp<20?2.5:DOT;
+    ctx.font=c.f+'px '+FONT;
+    ctx.textAlign=yr?'right':'left';
+    const tx=yr?c.x-OFF:c.x+OFF;
+    c.l.forEach((t,i)=>{
+      const on=i===c.a;
+      ctx.fillStyle=on?HL:DIM;
+      ctx.beginPath();ctx.arc(c.x,c.y[i],r,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=on?(yr?BRIGHT:HL):DIM;
+      ctx.fillText(t,tx,c.y[i]);
+    });
+  }
+
+  // date/time (visible parts only), top left
+  const dp=[S.year&&d.getFullYear(),S.month&&pad(d.getMonth()+1),S.day&&pad(d.getDate())].filter(Boolean).join('-');
+  const tp=[S.hour&&pad(d.getHours()),S.minute&&pad(d.getMinutes()),S.second&&pad(d.getSeconds())].filter(Boolean).join(':');
+  ctx.textAlign='left';
+  if(S.date){ctx.textBaseline='top';ctx.font='26px '+FONT;ctx.fillStyle=HL;ctx.fillText((dp+' '+tp).trim(),40,30)}
+  // label, bottom left
+  if(S.sign){ctx.textBaseline='bottom';ctx.font='22px '+FONT;ctx.fillStyle=FG;ctx.fillText(LABEL[lang],40,H-30)}
+}
+
+function fit(){
+  const dpr=window.devicePixelRatio||1,s=Math.min(innerWidth/W,innerHeight/H);
+  cv.style.width=W*s+'px';cv.style.height=H*s+'px';
+  cv.width=Math.round(W*s*dpr);cv.height=Math.round(H*s*dpr);
+  sc=s*dpr;draw();
+}
+
+// --- settings panel ---
+const rows=$('rows');
+KEYS.forEach(k=>{
+  const l=document.createElement('label');
+  l.innerHTML='<input type="checkbox" data-k="'+k+'"><span data-i="'+k+'"></span>';
+  rows.appendChild(l);
+});
+const loaded={};
+function loadFont(id){
+  const f=FONTS[id];
+  if(!f||!f.g||loaded[id])return;
+  loaded[id]=1;
+  const l=document.createElement('link');
+  l.rel='stylesheet';
+  l.href='https://fonts.googleapis.com/css2?family='+f.n.replace(/ /g,'+')+'&display=swap';
+  l.onload=()=>document.fonts.load('16px "'+f.n+'"','Абвabc09');
+  document.head.appendChild(l);
+}
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',()=>draw());
+function fillSel(id,opts,val){
+  const s=$(id);s.innerHTML='';
+  opts.forEach(([v,n])=>s.add(new Option(n,v)));
+  s.value=val;
+}
+function apply(){
+  if(!TH[S.theme])S.theme='green';
+  if(!FONTS[S.font])S.font='sys';
+  lang=pickLang();const t=T[lang];
+  const th=TH[S.theme],rs=document.documentElement.style;
+  HL=th.hl;BRIGHT=th.br;FG=th.fg;DIM=th.dim;
+  rs.setProperty('--hl',HL);rs.setProperty('--fg',FG);rs.setProperty('--dim',DIM);
+  FONT=FONTS[S.font].css;loadFont(S.font);
+  document.documentElement.lang=lang;document.title=t.title;
+  document.querySelector('meta[name=description]').content=t.desc;
+  cv.setAttribute('aria-label',t.title);
+  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t[e.dataset.i]});
+  [['bSet',t.set],['bFs',t.fs]].forEach(([id,s])=>{$(id).title=s;$(id).setAttribute('aria-label',s)});
+  fillSel('lang',[['auto',t.auto],['uk','Українська'],['en','English']],S.lang);
+  fillSel('theme',[['green',t.green],['cyan',t.cyan]],S.theme);
+  fillSel('font',Object.keys(FONTS).map(k=>[k,k==='sys'?t.sysfont:FONTS[k].n]),S.font);
+  panel.querySelectorAll('[data-k]').forEach(i=>{i.checked=!!S[i.dataset.k]});
+  ['web','date','sign'].forEach(k=>{$(k).checked=!!S[k]});
+  draw();
+}
+panel.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.k)S[t.dataset.k]=t.checked;
+  else S[t.id]=t.type==='checkbox'?t.checked:t.value;
+  save();apply();
+});
+
+// --- fullscreen ---
+const d0=document;
+if(!(d0.fullscreenEnabled||d0.webkitFullscreenEnabled))$('bFs').hidden=true;
+function toggleFS(){
+  const e=d0.documentElement;
+  try{
+    if(d0.fullscreenElement||d0.webkitFullscreenElement){(d0.exitFullscreen||d0.webkitExitFullscreen).call(d0)}
+    else{const p=(e.requestFullscreen||e.webkitRequestFullscreen).call(e);if(p&&p.catch)p.catch(()=>{})}
+  }catch(x){}
+}
+$('bFs').onclick=toggleFS;
+cv.ondblclick=toggleFS;
+$('bSet').onclick=()=>{panel.hidden=!panel.hidden;wake()};
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='SELECT')return;
+  if(e.code==='KeyF')toggleFS();
+  else if(e.code==='KeyS')panel.hidden=!panel.hidden;
+});
+
+// --- hide controls when idle ---
+let idleT;
+function wake(){
+  document.body.classList.remove('idle');
+  clearTimeout(idleT);
+  idleT=setTimeout(()=>{if(panel.hidden)document.body.classList.add('idle')},3000);
+}
+['mousemove','pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,wake,{passive:true}));
+
+addEventListener('resize',fit);
+d0.addEventListener('fullscreenchange',fit);
+d0.addEventListener('webkitfullscreenchange',fit);
+
+apply();fit();wake();
+(function tick(){draw();setTimeout(tick,1005-Date.now()%1000)})();
+})();
+</script>
+</body>
+</html>
