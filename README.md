@@ -37,18 +37,6 @@ python3 -m http.server 8000
 
 Then visit http://localhost:8000.
 
-## Deploy to GitHub Pages
-
-1. Put `index.html` and `sitemap.xml` in the repository root.
-2. In **Settings → Pages**, choose **Deploy from a branch**, then your main branch and the `/ (root)` folder.
-3. The site will be available at `https://<user>.github.io/<repo>/`.
-
-If your address differs from `https://slovjinika.github.io/SynapticCalendar/`, update it in `index.html` (`canonical`, `og:url`, JSON-LD) and in `sitemap.xml`.
-
-### Search indexing
-
-The page ships with a title, meta description, canonical URL, Open Graph tags and JSON-LD. To get it into Google, add the site to [Google Search Console](https://search.google.com/search-console), submit `sitemap.xml` and request indexing for the home page.
-
 ## Customize
 
 Everything lives in the `<script>` at the bottom of `index.html`:
