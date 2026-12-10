@@ -2,6 +2,8 @@
 
 A live calendar and clock drawn as a glowing web of nodes.
 
+![2026 green](kmc_20251218_224035.png)
+
 Every moment lights up a single path through the columns: the current year, month, weekday, day, hour, minute and second are linked together like a signal travelling through a neural network. The whole app is one `index.html` file with no build step and no dependencies.
 
 ## Features
